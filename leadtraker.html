@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Tracker. — BuildBySamavia.</title>
+  <style>
+    :root {
+      --bg-canvas: #14100D;
+      --bg-card: #44281D;
+      --bg-subtle: #261711;
+      --bg-input: #1F1B17;
+      --accent-primary: #B45309;
+      --accent-primary-hover: #9B4500;
+      --accent-highlight: #FFBA64;
+      --text-primary: #FFFFFF;
+      --text-secondary: #EDD0C0;
+      --text-muted: #C2A494;
+      --border-primary: rgba(180, 83, 9, 0.35);
+      --border-subtle: #5F3F33;
+
+      --status-success-bg: #193524;
+      --status-success-fg: #86EFAC;
+      --status-warning-bg: #3E2410;
+      --status-warning-fg: #FFBA64;
+      --status-info-bg: #1A2B44;
+      --status-info-fg: #9FCAFF;
+      --status-error-bg: #410002;
+      --status-error-fg: #FFB4AB;
+      --status-neutral-bg: #2E1F18;
+      --status-neutral-fg: #EDD0C0;
+
+      --font-display: "Syne", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-body: "Commissioner", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Spline Sans Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+      --transition: 120ms ease-out;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-highlight);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .brand-title .dot { color: var(--accent-highlight); }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Daily Limits */
+    .limits-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: 7px 12px;
+    }
+
+    .limit-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .limit-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-subtle);
+    }
+
+    .limit-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .limit-count {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-highlight);
+    }
+    .limit-count.at-limit { color: var(--status-error-fg); }
+
+    .limit-bar {
+      width: 44px;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .limit-bar-fill {
+      height: 100%;
+      background: var(--accent-primary);
+      border-radius: var(--radius-full);
+      transition: width 200ms ease-out, background-color 200ms ease-out;
+    }
+    .limit-bar-fill.near-limit { background: var(--accent-highlight); }
+    .limit-bar-fill.at-limit { background: var(--status-error-fg); }
+
+    .limit-step-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+    .limit-step-btn:hover {
+      border-color: var(--accent-highlight);
+      color: var(--accent-highlight);
+    }
+
+    /* Page Navigation Tabs */
+    .page-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .nav-tab svg { width: 16px; height: 16px; }
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: rgba(180, 83, 9, 0.14);
+    }
+    .nav-tab.active {
+      background: var(--accent-primary);
+      color: var(--text-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      background: rgba(20, 16, 13, 0.55);
+      color: var(--accent-highlight);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-tab.active .nav-badge {
+      background: rgba(20, 16, 13, 0.35);
+      color: #FFFFFF;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--text-primary);
+      border-color: var(--accent-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .btn-highlight {
+      background: var(--accent-highlight);
+      color: #2B1700;
+      border-color: var(--accent-highlight);
+    }
+    .btn-highlight:hover:not(:disabled) { background: #ffc882; }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #533224;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-ghost {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--status-error-fg);
+      border-color: rgba(255, 180, 171, 0.25);
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--status-error-bg);
+      border-color: var(--status-error-fg);
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: var(--radius-sm); }
+
+    /* Page Sections */
+    .page-view { display: none; flex-direction: column; gap: 18px; }
+    .page-view.active { display: flex; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color var(--transition);
+      cursor: pointer;
+    }
+    .kpi-card:hover { border-color: var(--accent-highlight); }
+    .kpi-card.active-kpi {
+      border-color: var(--accent-highlight);
+      box-shadow: inset 0 0 0 1px var(--accent-highlight);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+    .kpi-card.kpi-due .kpi-value { color: var(--accent-highlight); }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 340px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input, .select, .textarea {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 8px 11px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent-highlight);
+      box-shadow: 0 0 0 2px rgba(255, 186, 100, 0.15);
+    }
+
+    .search-input { width: 100%; padding-left: 34px; }
+    .filter-select { min-width: 135px; }
+
+    .due-toggle-btn {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .due-toggle-btn:hover { border-color: var(--accent-highlight); color: var(--accent-highlight); }
+    .due-toggle-btn.active {
+      background: var(--accent-highlight);
+      color: #2B1700;
+      border-color: var(--accent-highlight);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Panel Card & Table */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-primary);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(95, 63, 51, 0.55);
+      transition: background-color var(--transition);
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(180, 83, 9, 0.14); }
+    tbody tr.selected {
+      background: rgba(180, 83, 9, 0.22);
+      box-shadow: inset 3px 0 0 var(--accent-highlight);
+    }
+
+    td {
+      padding: 12px 16px;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    .lead-name-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 185px;
+    }
+
+    .lead-business {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .example-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--status-warning-bg);
+      color: var(--accent-highlight);
+      border: 1px solid rgba(255, 186, 100, 0.35);
+      text-transform: uppercase;
+    }
+
+    .lead-owner { font-size: 12px; color: var(--text-secondary); }
+    .lead-city { font-size: 11.5px; color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-platform { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+    .badge-niche { background: rgba(180, 83, 9, 0.22); color: var(--accent-highlight); border: 1px solid rgba(180, 83, 9, 0.45); }
+    .badge-flaw { background: var(--bg-input); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+
+    .status-new { background: var(--status-neutral-bg); color: var(--status-neutral-fg); border: 1px solid var(--border-subtle); }
+    .status-story { background: var(--status-warning-bg); color: var(--status-warning-fg); border: 1px solid rgba(255, 186, 100, 0.3); }
+    .status-dm { background: var(--status-info-bg); color: var(--status-info-fg); border: 1px solid rgba(159, 202, 255, 0.3); }
+    .status-replied { background: rgba(180, 83, 9, 0.35); color: #FFE0B2; border: 1px solid var(--accent-highlight); }
+    .status-sample { background: var(--status-warning-bg); color: var(--accent-highlight); border: 1px solid var(--accent-primary); }
+    .status-closed { background: var(--status-success-bg); color: var(--status-success-fg); border: 1px solid rgba(134, 239, 172, 0.35); }
+    .status-not-interested { background: var(--status-error-bg); color: var(--status-error-fg); border: 1px solid rgba(255, 180, 171, 0.3); }
+
+    .date-cell {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .date-due { color: var(--accent-highlight); font-weight: 700; }
+    .date-overdue { color: var(--status-error-fg); font-weight: 700; }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .icon-btn:hover { border-color: var(--accent-highlight); color: var(--accent-highlight); }
+    .icon-btn.delete:hover { border-color: var(--status-error-fg); color: var(--status-error-fg); background: var(--status-error-bg); }
+    .icon-btn svg { width: 14px; height: 14px; }
+
+    /* Pagination Bar */
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-primary);
+    }
+
+    .pagination-info {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pagination-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-num-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .page-num-btn:hover:not(:disabled) { border-color: var(--accent-highlight); color: var(--accent-highlight); }
+    .page-num-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+    .page-num-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-state p {
+      max-width: 360px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Page 2: DM Generator Studio */
+    .dm-studio-grid {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .lead-picker-list {
+      max-height: 540px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lead-picker-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(95, 63, 51, 0.55);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color var(--transition);
+    }
+    .lead-picker-item:hover { background: rgba(180, 83, 9, 0.14); }
+    .lead-picker-item.selected {
+      background: rgba(180, 83, 9, 0.26);
+      box-shadow: inset 3px 0 0 var(--accent-highlight);
+    }
+
+    .dm-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dm-lead-summary {
+      padding: 16px 20px;
+      background: rgba(20, 16, 13, 0.35);
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dm-lead-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dm-lead-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .dm-lead-meta { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+    .dm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dm-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; }
+
+    .dm-link {
+      color: var(--accent-highlight);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dm-link:hover { text-decoration: underline; }
+
+    .template-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 14px 20px 0;
+    }
+
+    .tab-btn {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all var(--transition);
+      line-height: 1.25;
+    }
+    .tab-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+    .tab-btn.active { background: var(--accent-primary); color: var(--text-primary); border-color: var(--accent-primary); }
+
+    .dm-body {
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dm-textarea-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--accent-highlight);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    .dm-textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.6;
+      font-size: 14px;
+      padding: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+    }
+
+    .dm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .dm-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      background: var(--bg-subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid var(--accent-highlight);
+    }
+
+    /* Page 3: Follow-up Queue Cards */
+    .followup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .followup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .followup-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .followup-notes {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      min-height: 40px;
+    }
+
+    .followup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* Page 4: Data & CSV */
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .data-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .data-card h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .data-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 5, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .form-label .req { color: var(--accent-highlight); }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--accent-highlight);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      animation: toastIn 180ms ease-out;
+    }
+    .toast.error {
+      border-color: var(--status-error-fg);
+      background: var(--status-error-bg);
+      color: var(--status-error-fg);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1020px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dm-studio-grid { grid-template-columns: 1fr; }
+      .template-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell { padding: 14px 14px 28px; }
+      .brand-title { font-size: 24px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .modal-body { grid-template-columns: 1fr; }
+      .template-tabs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Clean Top Header -->
+    <header class="top-header">
+      <div class="brand-block">
+        <span class="brand-eyebrow">BuildBySamavia.</span>
+        <h1 class="brand-title">Lead Tracker<span class="dot">.</span></h1>
+      </div>
+
+      <div class="header-right">
+        <div class="limits-group" title="Daily safe outreach counters (resets automatically each day)">
+          <div class="limit-item">
+            <span class="limit-label">IG DMs</span>
+            <span id="igLimitCount" class="limit-count">0 / 15</span>
+            <div class="limit-bar"><div id="igLimitBar" class="limit-bar-fill" style="width:0%"></div></div>
+            <button type="button" class="limit-step-btn" onclick="adjustDailyCounter('ig', -1)" title="Decrease">-</button>
+            <button type="button" class="limit-step-btn" onclick="adjustDailyCounter('ig', 1)" title="Increase">+</button>
+          </div>
+          <div class="limit-divider"></div>
+          <div class="limit-item">
+            <span class="limit-label">Calls / WA</span>
+            <span id="waLimitCount" class="limit-count">0 / 8</span>
+            <div class="limit-bar"><div id="waLimitBar" class="limit-bar-fill" style="width:0%"></div></div>
+            <button type="button" class="limit-step-btn" onclick="adjustDailyCounter('wa', -1)" title="Decrease">-</button>
+            <button type="button" class="limit-step-btn" onclick="adjustDailyCounter('wa', 1)" title="Increase">+</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="openLeadModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Add Lead
+        </button>
+      </div>
+    </header>
+
+    <!-- Multi-Page Navigation -->
+    <nav class="page-nav" aria-label="Workspace Pages">
+      <button type="button" class="nav-tab active" data-page="pipeline" onclick="switchPage('pipeline')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        Leads Pipeline
+        <span id="navTotalBadge" class="nav-badge">0</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-page="followups" onclick="switchPage('followups')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Today's Follow-ups
+        <span id="navDueBadge" class="nav-badge">0</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-page="dm" onclick="switchPage('dm')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        DM Generator
+      </button>
+
+      <button type="button" class="nav-tab" data-page="data" onclick="switchPage('data')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Google Sheets / CSV
+      </button>
+    </nav>
+
+    <!-- PAGE 1: LEADS PIPELINE -->
+    <section id="page-pipeline" class="page-view active">
+      <div class="kpi-grid" aria-label="Pipeline KPIs">
+        <div class="kpi-card" onclick="resetFilters()" title="Show all leads">
+          <span class="kpi-label">Total Leads</span>
+          <span id="kpiTotal" class="kpi-value">0</span>
+          <span class="kpi-sub">All tracked leads</span>
+        </div>
+        <div class="kpi-card kpi-due" id="kpiDueCard" onclick="toggleDueTodayFilter()" title="Filter Due Today">
+          <span class="kpi-label">Due Today</span>
+          <span id="kpiDue" class="kpi-value">0</span>
+          <span class="kpi-sub">Follow-ups due / overdue</span>
+        </div>
+        <div class="kpi-card" onclick="filterByStatus('Replied')" title="Filter Warm Replies">
+          <span class="kpi-label">Warm Replies</span>
+          <span id="kpiReplied" class="kpi-value">0</span>
+          <span class="kpi-sub">Replied to outreach</span>
+        </div>
+        <div class="kpi-card" onclick="filterByStatus('Sample Sent')" title="Filter Samples Sent">
+          <span class="kpi-label">Samples Sent</span>
+          <span id="kpiSamples" class="kpi-value">0</span>
+          <span class="kpi-sub">Free demo / sample shared</span>
+        </div>
+        <div class="kpi-card" onclick="filterByStatus('Closed')" title="Filter Closed Deals">
+          <span class="kpi-label">Closed Deals</span>
+          <span id="kpiClosed" class="kpi-value">0</span>
+          <span class="kpi-sub">Won client projects</span>
+        </div>
+      </div>
+
+      <div class="toolbar" aria-label="Lead Filters">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" class="input search-input" placeholder="Search business, owner, niche, city, or notes..." oninput="onFilterChange()" />
+          </div>
+
+          <select id="platformFilter" class="select filter-select" onchange="onFilterChange()">
+            <option value="">All Platforms</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Meta Ad Library">Meta Ad Library</option>
+            <option value="Google Maps">Google Maps</option>
+          </select>
+
+          <select id="statusFilter" class="select filter-select" onchange="onFilterChange()">
+            <option value="">All Statuses</option>
+            <option value="New Lead">New Lead</option>
+            <option value="Story Engaged">Story Engaged</option>
+            <option value="DM Sent">DM Sent</option>
+            <option value="Replied">Replied</option>
+            <option value="Sample Sent">Sample Sent</option>
+            <option value="Closed">Closed</option>
+            <option value="Not Interested">Not Interested</option>
+          </select>
+
+          <select id="nicheFilter" class="select filter-select" onchange="onFilterChange()">
+            <option value="">All Niches</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" id="dueTodayBtn" class="btn due-toggle-btn" onclick="toggleDueTodayFilter()">
+            Due Today
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetFilters()">Reset</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">All Leads</h2>
+          <span id="leadCountMeta" class="panel-meta">0 leads</span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Business / Lead</th>
+                <th>Platform &amp; Niche</th>
+                <th>Flaw Found</th>
+                <th>Status</th>
+                <th>Follow-up</th>
+                <th>Tier</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display:none">
+          <strong>No matching leads found</strong>
+          <p>Add a new lead, import a CSV file, or reset your active filters.</p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openLeadModal()">+ Add Lead</button>
+        </div>
+
+        <div id="paginationBar" class="pagination-bar" style="display:none">
+          <div class="pagination-info">
+            <span id="paginationSummary">Showing 1–15 of 0</span>
+            <select id="pageSizeSelect" class="select" style="padding:4px 8px;font-size:12px;" onchange="onPageSizeChange()">
+              <option value="10">10 / page</option>
+              <option value="15" selected>15 / page</option>
+              <option value="25">25 / page</option>
+              <option value="50">50 / page</option>
+            </select>
+          </div>
+          <div id="paginationControls" class="pagination-controls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: TODAY'S FOLLOW-UPS -->
+    <section id="page-followups" class="page-view">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Today's Follow-up Queue</h2>
+            <span class="panel-meta">Focus only on leads due today or overdue — zero clutter.</span>
+          </div>
+          <span id="followupQueueCount" class="panel-meta">0 due</span>
+        </div>
+      </div>
+
+      <div id="followupGrid" class="followup-grid"></div>
+
+      <div id="followupEmpty" class="panel-card empty-state" style="display:none">
+        <strong>All caught up for today!</strong>
+        <p>No follow-ups are due today. Head to Leads Pipeline or DM Generator to reach out to new leads.</p>
+        <button type="button" class="btn btn-primary btn-sm" onclick="switchPage('pipeline')">Go to Leads Pipeline</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: 1-CLICK DM GENERATOR -->
+    <section id="page-dm" class="page-view">
+      <div class="dm-studio-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Select Lead</h2>
+            <span id="dmPickerCount" class="panel-meta">0</span>
+          </div>
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border-primary);background:var(--bg-subtle);">
+            <input type="text" id="dmPickerSearch" class="input" style="width:100%;" placeholder="Quick find lead or niche..." oninput="renderDmPicker()" />
+          </div>
+          <div id="dmPickerList" class="lead-picker-list"></div>
+        </div>
+
+        <div class="dm-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">1-Click Personalized DM &amp; Script Generator</h2>
+            <span class="panel-meta" id="dmTemplateBadge">IG DM</span>
+          </div>
+
+          <div id="dmNoLead" class="empty-state">
+            <strong>Select a lead on the left</strong>
+            <p>Choose any business or brand to generate Roman Urdu + English outreach scripts.</p>
+          </div>
+
+          <div id="dmActiveContent" style="display:none">
+            <div class="dm-lead-summary">
+              <div class="dm-lead-top">
+                <div>
+                  <div id="dmLeadName" class="dm-lead-name">—</div>
+                  <div id="dmLeadMeta" class="dm-lead-meta">—</div>
+                </div>
+                <span id="dmLeadStatusBadge" class="badge status-new">New Lead</span>
+              </div>
+              <div class="dm-tags" id="dmLeadTags"></div>
+              <div class="dm-links" id="dmLeadLinks"></div>
+            </div>
+
+            <div class="template-tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-tpl="ig_dm" onclick="selectTemplate('ig_dm')">
+                1. IG DM (Story + Gap)
+              </button>
+              <button type="button" class="tab-btn" data-tpl="meta_ad" onclick="selectTemplate('meta_ad')">
+                2. Meta Ad Library DM
+              </button>
+              <button type="button" class="tab-btn" data-tpl="gmaps_call" onclick="selectTemplate('gmaps_call')">
+                3. Google Maps Call / WA
+              </button>
+              <button type="button" class="tab-btn" data-tpl="followup" onclick="selectTemplate('followup')">
+                4. Follow-up (BAMFAM)
+              </button>
+            </div>
+
+            <div class="dm-body">
+              <div class="dm-textarea-header">
+                <span>Editable Message Preview</span>
+                <button type="button" class="reset-link" onclick="regenerateCurrentTemplate()">Reset to template</button>
+              </div>
+
+              <textarea id="dmTextarea" class="textarea dm-textarea" spellcheck="false"></textarea>
+
+              <div class="dm-actions">
+                <button type="button" class="btn btn-secondary" onclick="copyDmOnly()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy DM
+                </button>
+                <button type="button" class="btn btn-highlight" onclick="copyAndMarkSent()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  Copy &amp; Mark DM Sent
+                </button>
+              </div>
+
+              <div class="dm-hint">
+                <strong>Copy &amp; Mark DM Sent</strong> copies this script, updates status to <strong>DM Sent</strong>, increments today's outreach counter, and schedules Next Follow-up for <strong>+2 days</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: GOOGLE SHEETS & CSV IMPORT / EXPORT -->
+    <section id="page-data" class="page-view">
+      <div class="data-grid">
+        <div class="data-card">
+          <h3>Export to Google Sheets</h3>
+          <p>Copy all leads in Google Sheets format, then open a new sheet and press <strong>Ctrl+V</strong> in cell A1 — columns &amp; rows align automatically. Or download a CSV file.</p>
+          <div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-highlight" onclick="copyForGoogleSheets()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy for Google Sheets
+            </button>
+            <a class="btn btn-secondary" href="https://sheets.new" target="_blank" rel="noopener noreferrer">
+              ↗ Open sheets.new
+            </a>
+            <button type="button" class="btn btn-ghost" onclick="exportCsv()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="data-card">
+          <h3>Import from Google Sheets (Link)</h3>
+          <p>Paste a Google Sheet URL (set sharing to <em>Anyone with the link can view</em>) to pull leads directly into your tracker.</p>
+          <input type="text" id="gsheetUrlInput" class="input" placeholder="https://docs.google.com/spreadsheets/d/..." />
+          <div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="importFromGoogleSheetUrl()">
+              Import from Google Sheet
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="triggerCsvImport()">
+              Import CSV File
+            </button>
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" />
+          </div>
+        </div>
+
+        <div class="data-card">
+          <h3>Paste from Google Sheets</h3>
+          <p>For private sheets: select your rows (including header) in Google Sheets, press <strong>Ctrl+C</strong>, paste below, and click Import.</p>
+          <textarea id="gsheetPasteInput" class="textarea" rows="3" placeholder="Paste copied Google Sheets rows here..."></textarea>
+          <div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="importFromPastedSheets()">
+              Import Pasted Rows
+            </button>
+            <button type="button" id="clearExamplesBtn" class="btn btn-danger-ghost" onclick="clearExamples()">
+              Clear Examples
+            </button>
+            <button type="button" id="deleteAllBtn" class="btn btn-danger-ghost" onclick="deleteAllLeads()">
+              Delete All
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add / Edit Lead Modal -->
+  <div id="leadModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="leadModalTitle" class="modal-title">Add Lead</h3>
+        <button type="button" class="icon-btn" onclick="closeLeadModal()" title="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="leadForm" onsubmit="saveLeadFromModal(event)">
+        <input type="hidden" id="fieldId" />
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="fieldBusiness">Business / Brand Name <span class="req">*</span></label>
+            <input type="text" id="fieldBusiness" class="input" required placeholder="e.g. Aura Dental Clinic / Zari Studio" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldOwner">Owner / Contact Name</label>
+            <input type="text" id="fieldOwner" class="input" placeholder="e.g. Ayesha / Dr. Hamza" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldPlatform">Platform</label>
+            <select id="fieldPlatform" class="select">
+              <option value="Instagram">Instagram</option>
+              <option value="Meta Ad Library">Meta Ad Library</option>
+              <option value="Google Maps">Google Maps</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldUrl">Profile / Website URL</label>
+            <input type="text" id="fieldUrl" class="input" placeholder="https://instagram.com/..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldPhone">Phone / WhatsApp</label>
+            <input type="text" id="fieldPhone" class="input" placeholder="0300-1234567" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldCity">City</label>
+            <input type="text" id="fieldCity" class="input" placeholder="e.g. Lahore, Karachi, Islamabad" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldNiche">Niche Tag (pick or type any)</label>
+            <input type="text" id="fieldNiche" class="input" list="nicheSuggestions" placeholder="e.g. E-Commerce, Clinic, Salon, Real Estate" />
+            <datalist id="nicheSuggestions">
+              <option value="E-Commerce"></option>
+              <option value="Clothing / Boutique"></option>
+              <option value="Salon &amp; Beauty"></option>
+              <option value="Clinic / Dental"></option>
+              <option value="Restaurant / Cafe"></option>
+              <option value="Real Estate"></option>
+              <option value="Fitness / Gym"></option>
+              <option value="Agency / B2B"></option>
+              <option value="Education / Coaching"></option>
+              <option value="Local Service"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldFlaw">Flaw Found</label>
+            <select id="fieldFlaw" class="select">
+              <option value="No Website">No Website</option>
+              <option value="Price in Comments">Price in Comments</option>
+              <option value="Slow Mobile Site">Slow Mobile Site</option>
+              <option value="Only WhatsApp Link">Only WhatsApp Link</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldStatus">Pipeline Status</label>
+            <select id="fieldStatus" class="select">
+              <option value="New Lead">New Lead</option>
+              <option value="Story Engaged">Story Engaged</option>
+              <option value="DM Sent">DM Sent</option>
+              <option value="Replied">Replied</option>
+              <option value="Sample Sent">Sample Sent</option>
+              <option value="Closed">Closed</option>
+              <option value="Not Interested">Not Interested</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldFollowUp">Next Follow-up Date</label>
+            <input type="date" id="fieldFollowUp" class="input" />
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="fieldTier">Package Tier</label>
+            <select id="fieldTier" class="select">
+              <option value="Starter 25,000+ PKR">Starter 25,000+ PKR</option>
+              <option value="Standard 50,000+ PKR">Standard 50,000+ PKR</option>
+              <option value="Premium 100,000+ PKR">Premium 100,000+ PKR</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="fieldNotes">Notes</label>
+            <textarea id="fieldNotes" class="textarea" rows="3" placeholder="e.g. Active Meta ads, 4.7 rating on Google Maps, clients asking for prices/booking in comments..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeLeadModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_LEADS_KEY = "bbs_boutique_leads_v1";
+      const STORAGE_LIMITS_KEY = "bbs_outreach_limits_v1";
+      const STORAGE_SELECTED_KEY = "bbs_selected_lead_v1";
+      const IG_DAILY_LIMIT = 15;
+      const WA_DAILY_LIMIT = 8;
+
+      function getLocalDateStr(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function createSampleLeads() {
+        const today = getLocalDateStr(0);
+        const plusTwo = getLocalDateStr(2);
+        return [
+          {
+            id: "ex-1",
+            businessName: "Meher Pret Studio",
+            ownerName: "Ayesha",
+            platform: "Instagram",
+            profileUrl: "https://instagram.com/meher.pret.lhr",
+            phone: "0321-4455678",
+            city: "Lahore",
+            niche: "Clothing / Boutique",
+            flaw: "Price in Comments",
+            status: "Story Engaged",
+            nextFollowUp: today,
+            packageTier: "Standard 50,000+ PKR",
+            notes: "Posted new summer collection reel. 35+ comments asking for price & details.",
+            isExample: true
+          },
+          {
+            id: "ex-2",
+            businessName: "Glow & Grace Aesthetics",
+            ownerName: "Dr. Sara",
+            platform: "Meta Ad Library",
+            profileUrl: "https://instagram.com/glowgrace.khi",
+            phone: "0300-8877123",
+            city: "Karachi",
+            niche: "Salon & Beauty",
+            flaw: "Only WhatsApp Link",
+            status: "New Lead",
+            nextFollowUp: today,
+            packageTier: "Premium 100,000+ PKR",
+            notes: "Running 4 active Meta video ads for skincare packages; bio only has wa.me link.",
+            isExample: true
+          },
+          {
+            id: "ex-3",
+            businessName: "Apex Dental & Implant",
+            ownerName: "Dr. Hamza",
+            platform: "Google Maps",
+            profileUrl: "https://maps.google.com/?q=Apex+Dental+Islamabad",
+            phone: "0333-5120987",
+            city: "Islamabad",
+            niche: "Clinic / Dental",
+            flaw: "No Website",
+            status: "Sample Sent",
+            nextFollowUp: plusTwo,
+            packageTier: "Starter 25,000+ PKR",
+            notes: "4.7★ (94 reviews) on Google Maps. Sent 1-page mobile booking & services sample on WhatsApp.",
+            isExample: true
+          }
+        ];
+      }
+
+      // State
+      let leads = [];
+      let dailyLimits = { date: getLocalDateStr(0), igDms: 0, callsWa: 0 };
+      let selectedLeadId = null;
+      let activeTemplate = "ig_dm";
+      let dueTodayOnly = false;
+      let currentPage = "pipeline";
+      let tablePage = 1;
+      let pageSize = 15;
+
+      function normalizeLeadRecord(raw) {
+        return {
+          ...raw,
+          businessName: raw.businessName || raw.boutiqueName || "Unnamed Lead",
+          niche: raw.niche || "General"
+        };
+      }
+
+      function loadState() {
+        const rawLeads = localStorage.getItem(STORAGE_LEADS_KEY);
+        if (rawLeads === null) {
+          leads = createSampleLeads();
+          saveLeads();
+        } else {
+          try {
+            const parsed = JSON.parse(rawLeads);
+            leads = Array.isArray(parsed) ? parsed.map(normalizeLeadRecord) : [];
+          } catch {
+            leads = [];
+          }
+        }
+
+        const today = getLocalDateStr(0);
+        const rawLimits = localStorage.getItem(STORAGE_LIMITS_KEY);
+        if (rawLimits) {
+          try {
+            const parsedLimits = JSON.parse(rawLimits);
+            if (parsedLimits && parsedLimits.date === today) {
+              dailyLimits = {
+                date: today,
+                igDms: Number(parsedLimits.igDms) || 0,
+                callsWa: Number(parsedLimits.callsWa) || 0
+              };
+            } else {
+              dailyLimits = { date: today, igDms: 0, callsWa: 0 };
+              saveLimits();
+            }
+          } catch {
+            dailyLimits = { date: today, igDms: 0, callsWa: 0 };
+          }
+        } else {
+          saveLimits();
+        }
+
+        const savedSelected = localStorage.getItem(STORAGE_SELECTED_KEY);
+        if (savedSelected && leads.some(l => l.id === savedSelected)) {
+          selectedLeadId = savedSelected;
+        } else if (leads.length > 0) {
+          selectedLeadId = leads[0].id;
+        }
+        activeTemplate = getDefaultTemplateForLead(leads.find(l => l.id === selectedLeadId));
+      }
+
+      function saveLeads() {
+        localStorage.setItem(STORAGE_LEADS_KEY, JSON.stringify(leads));
+      }
+
+      function saveLimits() {
+        localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(dailyLimits));
+      }
+
+      function ensureTodayLimits() {
+        const today = getLocalDateStr(0);
+        if (dailyLimits.date !== today) {
+          dailyLimits = { date: today, igDms: 0, callsWa: 0 };
+          saveLimits();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getStatusClass(status) {
+        switch (status) {
+          case "New Lead": return "status-new";
+          case "Story Engaged": return "status-story";
+          case "DM Sent": return "status-dm";
+          case "Replied": return "status-replied";
+          case "Sample Sent": return "status-sample";
+          case "Closed": return "status-closed";
+          case "Not Interested": return "status-not-interested";
+          default: return "status-new";
+        }
+      }
+
+      function formatDateDisplay(dateStr) {
+        if (!dateStr) return "—";
+        const parts = dateStr.split("-");
+        if (parts.length !== 3) return dateStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      }
+
+      function isActiveForFollowUp(lead) {
+        return lead.status !== "Closed" && lead.status !== "Not Interested";
+      }
+
+      function isDueOrOverdue(lead) {
+        if (!lead.nextFollowUp || !isActiveForFollowUp(lead)) return false;
+        return lead.nextFollowUp <= getLocalDateStr(0);
+      }
+
+      function showToast(message, isError = false) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = "toast" + (isError ? " error" : "");
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 160ms ease-out";
+          setTimeout(() => toast.remove(), 180);
+        }, 2800);
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {}
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function getDefaultTemplateForLead(lead) {
+        if (!lead) return "ig_dm";
+        if (lead.status === "DM Sent" || lead.status === "Sample Sent") return "followup";
+        if (lead.platform === "Meta Ad Library") return "meta_ad";
+        if (lead.platform === "Google Maps") return "gmaps_call";
+        return "ig_dm";
+      }
+
+      function buildTemplateText(lead, tplKey) {
+        const owner = lead.ownerName ? lead.ownerName.trim() : "";
+        const business = lead.businessName || "aap ke brand";
+        const greeting = owner
+          ? `Assalam-o-Alaikum ${owner} ji!`
+          : `Assalam-o-Alaikum ${business} team!`;
+        const niche = lead.niche || "business";
+        const flaw = lead.flaw || "No Website";
+        const city = lead.city ? ` (${lead.city})` : "";
+
+        const flawGapLine = (() => {
+          switch (flaw) {
+            case "Price in Comments":
+              return `Maine dekha aap ka ${niche} work bohat strong hai, lekin prospects comments mein baar baar price aur details pooch rahe hote hain — jis se kaafi serious buyers drop ho jate hain.`;
+            case "Slow Mobile Site":
+              return `Aap ka ${niche} brand bohat acha hai, bas mobile par aap ki site thori slow load hoti hai jis se ad/profile se aane wale visitors action lene se pehle hi exit kar dete hain.`;
+            case "Only WhatsApp Link":
+              return `Aap ka ${niche} work bohat acha hai, lekin bio mein sirf WhatsApp link hone ki wajah se har client ko alag se details aur pricing bhejni parti hai.`;
+            default:
+              return `Aap ka ${niche} work bohat acha hai, lekin dedicated mobile showcase/page na hone ki wajah se clients ko packages aur details dekhne ke liye wait karna parta hai.`;
+          }
+        })();
+
+        if (tplKey === "ig_dm") {
+          return `${greeting} Aap ki latest ${niche} story dekhi — presentation aur quality bohat zabardast hai.\n\n${flawGapLine}\n\nMain ${business} ke liye aap ki top 3–4 ${niche} offerings ka ek clean mobile showcase + 1-tap WhatsApp order/booking sample bana ke dikhana chahti hoon (bilkul free preview).\n\nAgar ijazat ho toh sample yahan bhej doon?`;
+        }
+        if (tplKey === "meta_ad") {
+          return `${greeting} Maine Meta Ad Library par ${business} ka active ${niche} ad dekha — creative aur hook bohat strong hai!\n\nBas ek choti si cheez notice ki: jab log ad click karte hain aur unhein fast 1-page mobile showcase nahi milta (${flaw}), toh paid traffic kaafi drop ho jata hai.\n\nEk fast 1-page mobile page mein client 10 seconds mein details, pricing aur 1-tap WhatsApp action le leta hai. Kya main aap ke current ad ke liye ek quick mobile sample bana ke bhejoon?`;
+        }
+        if (tplKey === "gmaps_call") {
+          return `${greeting} Main Samavia baat kar rahi hoon.\n\nMaine Google Maps par ${business}${city} ke 4.0+ reviews dekhe — aap ke ${niche} work ka feedback bohat acha hai. Lekin online search karne wale clients ke liye abhi proper mobile page/catalog maujood nahi hai (${flaw}).\n\nMain aap ke liye 3–4 core offerings ka ek free mobile showcase sample tayyar kar rahi hoon jahan se clients seedha WhatsApp par book/order kar sakein. Kya main woh sample isi number par share kar doon?`;
+        }
+        return `${greeting} Umeed hai aap khairiyat se hongi.\n\nPichle message par gentle follow-up kar rahi hoon — kya aap ko ${business} (${niche}) wala mobile showcase sample dekhne ka mauqa mila?\n\nAgar abhi busy hain toh koi baat nahi, bas bata dein kis din 2-minute ke liye share karoon taake aap ke liye aasan ho.`;
+      }
+
+      // Page Switching
+      window.switchPage = function (pageName) {
+        currentPage = pageName;
+        document.querySelectorAll(".nav-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.page === pageName);
+        });
+        document.querySelectorAll(".page-view").forEach(sec => {
+          sec.classList.toggle("active", sec.id === "page-" + pageName);
+        });
+        render();
+      };
+
+      window.openLeadInDmPage = function (id) {
+        selectedLeadId = id;
+        localStorage.setItem(STORAGE_SELECTED_KEY, id);
+        activeTemplate = getDefaultTemplateForLead(leads.find(l => l.id === id));
+        switchPage("dm");
+      };
+
+      // Render Functions
+      function renderLimits() {
+        ensureTodayLimits();
+        const igEl = document.getElementById("igLimitCount");
+        const igBar = document.getElementById("igLimitBar");
+        const waEl = document.getElementById("waLimitCount");
+        const waBar = document.getElementById("waLimitBar");
+
+        igEl.textContent = `${dailyLimits.igDms} / ${IG_DAILY_LIMIT}`;
+        const igPct = Math.min(100, Math.round((dailyLimits.igDms / IG_DAILY_LIMIT) * 100));
+        igBar.style.width = `${igPct}%`;
+        igEl.className = "limit-count" + (dailyLimits.igDms >= IG_DAILY_LIMIT ? " at-limit" : "");
+        igBar.className = "limit-bar-fill" + (dailyLimits.igDms >= IG_DAILY_LIMIT ? " at-limit" : dailyLimits.igDms >= 12 ? " near-limit" : "");
+
+        waEl.textContent = `${dailyLimits.callsWa} / ${WA_DAILY_LIMIT}`;
+        const waPct = Math.min(100, Math.round((dailyLimits.callsWa / WA_DAILY_LIMIT) * 100));
+        waBar.style.width = `${waPct}%`;
+        waEl.className = "limit-count" + (dailyLimits.callsWa >= WA_DAILY_LIMIT ? " at-limit" : "");
+        waBar.className = "limit-bar-fill" + (dailyLimits.callsWa >= WA_DAILY_LIMIT ? " at-limit" : dailyLimits.callsWa >= 6 ? " near-limit" : "");
+      }
+
+      function renderNicheFilterOptions() {
+        const select = document.getElementById("nicheFilter");
+        const currentVal = select.value;
+        const uniqueNiches = Array.from(new Set(leads.map(l => (l.niche || "").trim()).filter(Boolean))).sort();
+        select.innerHTML = '<option value="">All Niches</option>' +
+          uniqueNiches.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        if (uniqueNiches.includes(currentVal)) {
+          select.value = currentVal;
+        } else {
+          select.value = "";
+        }
+      }
+
+      function renderKpis() {
+        const total = leads.length;
+        const due = leads.filter(isDueOrOverdue).length;
+        const replied = leads.filter(l => l.status === "Replied").length;
+        const samples = leads.filter(l => l.status === "Sample Sent").length;
+        const closed = leads.filter(l => l.status === "Closed").length;
+
+        document.getElementById("kpiTotal").textContent = total;
+        document.getElementById("kpiDue").textContent = due;
+        document.getElementById("kpiReplied").textContent = replied;
+        document.getElementById("kpiSamples").textContent = samples;
+        document.getElementById("kpiClosed").textContent = closed;
+
+        document.getElementById("navTotalBadge").textContent = total;
+        document.getElementById("navDueBadge").textContent = due;
+
+        document.getElementById("kpiDueCard").classList.toggle("active-kpi", dueTodayOnly);
+        document.getElementById("dueTodayBtn").classList.toggle("active", dueTodayOnly);
+
+        const clearBtn = document.getElementById("clearExamplesBtn");
+        const hasExamples = leads.some(l => l.isExample);
+        clearBtn.disabled = !hasExamples;
+        clearBtn.textContent = hasExamples ? "Clear Examples" : "No Examples Present";
+
+        const deleteAllBtn = document.getElementById("deleteAllBtn");
+        deleteAllBtn.disabled = leads.length === 0;
+      }
+
+      function getFilteredLeads() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const platform = document.getElementById("platformFilter").value;
+        const status = document.getElementById("statusFilter").value;
+        const niche = document.getElementById("nicheFilter").value;
+
+        return leads.filter(lead => {
+          if (dueTodayOnly && !isDueOrOverdue(lead)) return false;
+          if (platform && lead.platform !== platform) return false;
+          if (status && lead.status !== status) return false;
+          if (niche && lead.niche !== niche) return false;
+          if (q) {
+            const hay = [
+              lead.businessName,
+              lead.ownerName,
+              lead.city,
+              lead.profileUrl,
+              lead.phone,
+              lead.notes,
+              lead.niche,
+              lead.flaw
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTable() {
+        renderNicheFilterOptions();
+        const filtered = getFilteredLeads();
+        const tbody = document.getElementById("leadsTableBody");
+        const empty = document.getElementById("emptyState");
+        const meta = document.getElementById("leadCountMeta");
+        const paginationBar = document.getElementById("paginationBar");
+
+        meta.textContent = `${filtered.length} ${filtered.length === 1 ? "lead" : "leads"}`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = "";
+          empty.style.display = "flex";
+          paginationBar.style.display = "none";
+          return;
+        }
+        empty.style.display = "none";
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (tablePage > totalPages) tablePage = totalPages;
+        if (tablePage < 1) tablePage = 1;
+
+        const startIdx = (tablePage - 1) * pageSize;
+        const endIdx = Math.min(filtered.length, startIdx + pageSize);
+        const pageSlice = filtered.slice(startIdx, endIdx);
+
+        const today = getLocalDateStr(0);
+
+        tbody.innerHTML = pageSlice.map(lead => {
+          const isSelected = lead.id === selectedLeadId;
+          const dateStr = lead.nextFollowUp || "";
+          let dateClass = "date-cell";
+          if (dateStr && isActiveForFollowUp(lead)) {
+            if (dateStr < today) dateClass += " date-overdue";
+            else if (dateStr === today) dateClass += " date-due";
+          }
+
+          return `
+            <tr class="${isSelected ? "selected" : ""}">
+              <td>
+                <div class="lead-name-cell">
+                  <div class="lead-business">
+                    <span>${escapeHtml(lead.businessName)}</span>
+                    ${lead.isExample ? '<span class="example-pill">Example</span>' : ""}
+                  </div>
+                  <span class="lead-owner">${escapeHtml(lead.ownerName || "Owner TBD")} · <span class="lead-city">${escapeHtml(lead.city || "Pakistan")}</span></span>
+                </div>
+              </td>
+              <td>
+                <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+                  <span class="badge badge-platform">${escapeHtml(lead.platform)}</span>
+                  <span class="badge badge-niche">${escapeHtml(lead.niche)}</span>
+                </div>
+              </td>
+              <td><span class="badge badge-flaw">${escapeHtml(lead.flaw)}</span></td>
+              <td><span class="badge ${getStatusClass(lead.status)}">${escapeHtml(lead.status)}</span></td>
+              <td class="${dateClass}">${escapeHtml(formatDateDisplay(dateStr))}</td>
+              <td style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">${escapeHtml((lead.packageTier || "").replace(" PKR", ""))}</td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openLeadInDmPage('${escapeHtml(lead.id)}')" title="Open in DM Generator">
+                    DM
+                  </button>
+                  <button type="button" class="icon-btn" onclick="openLeadModal('${escapeHtml(lead.id)}')" title="Edit lead">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn delete" onclick="deleteLead('${escapeHtml(lead.id)}')" title="Delete lead">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        paginationBar.style.display = "flex";
+        document.getElementById("paginationSummary").textContent = `Showing ${startIdx + 1}–${endIdx} of ${filtered.length}`;
+
+        const controls = document.getElementById("paginationControls");
+        let btnsHtml = `<button type="button" class="page-num-btn" ${tablePage === 1 ? "disabled" : ""} onclick="goToTablePage(${tablePage - 1})">Prev</button>`;
+
+        const maxVisible = 5;
+        let pStart = Math.max(1, tablePage - 2);
+        let pEnd = Math.min(totalPages, pStart + maxVisible - 1);
+        if (pEnd - pStart < maxVisible - 1) pStart = Math.max(1, pEnd - maxVisible + 1);
+
+        if (pStart > 1) {
+          btnsHtml += `<button type="button" class="page-num-btn" onclick="goToTablePage(1)">1</button>`;
+          if (pStart > 2) btnsHtml += `<span style="color:var(--text-muted);padding:0 4px;">…</span>`;
+        }
+        for (let p = pStart; p <= pEnd; p++) {
+          btnsHtml += `<button type="button" class="page-num-btn ${p === tablePage ? "active" : ""}" onclick="goToTablePage(${p})">${p}</button>`;
+        }
+        if (pEnd < totalPages) {
+          if (pEnd < totalPages - 1) btnsHtml += `<span style="color:var(--text-muted);padding:0 4px;">…</span>`;
+          btnsHtml += `<button type="button" class="page-num-btn" onclick="goToTablePage(${totalPages})">${totalPages}</button>`;
+        }
+
+        btnsHtml += `<button type="button" class="page-num-btn" ${tablePage === totalPages ? "disabled" : ""} onclick="goToTablePage(${tablePage + 1})">Next</button>`;
+        controls.innerHTML = btnsHtml;
+      }
+
+      function renderFollowupsPage() {
+        const dueLeads = leads.filter(isDueOrOverdue).sort((a, b) => (a.nextFollowUp || "").localeCompare(b.nextFollowUp || ""));
+        document.getElementById("followupQueueCount").textContent = `${dueLeads.length} due`;
+        const grid = document.getElementById("followupGrid");
+        const empty = document.getElementById("followupEmpty");
+
+        if (dueLeads.length === 0) {
+          grid.innerHTML = "";
+          empty.style.display = "flex";
+          return;
+        }
+        empty.style.display = "none";
+        const today = getLocalDateStr(0);
+
+        grid.innerHTML = dueLeads.map(lead => {
+          const isOverdue = lead.nextFollowUp < today;
+          return `
+            <div class="followup-card">
+              <div class="followup-card-top">
+                <div>
+                  <div class="lead-business">${escapeHtml(lead.businessName)}</div>
+                  <div class="lead-owner">${escapeHtml(lead.ownerName || "Owner TBD")} · ${escapeHtml(lead.city || "Pakistan")}</div>
+                </div>
+                <span class="badge ${isOverdue ? "status-not-interested" : "status-story"}">
+                  ${isOverdue ? "Overdue" : "Due Today"} · ${escapeHtml(formatDateDisplay(lead.nextFollowUp))}
+                </span>
+              </div>
+              <div class="dm-tags">
+                <span class="badge badge-platform">${escapeHtml(lead.platform)}</span>
+                <span class="badge badge-niche">${escapeHtml(lead.niche)}</span>
+                <span class="badge ${getStatusClass(lead.status)}">${escapeHtml(lead.status)}</span>
+              </div>
+              <div class="followup-notes">${escapeHtml(lead.notes || "No notes yet.")}</div>
+              <div class="followup-actions">
+                <button type="button" class="btn btn-highlight btn-sm" onclick="openLeadInDmPage('${escapeHtml(lead.id)}')">Open in DM Generator</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="quickBumpFollowUp('${escapeHtml(lead.id)}', 2)">+2 Days</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openLeadModal('${escapeHtml(lead.id)}')">Edit</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      window.renderDmPicker = function () {
+        const q = (document.getElementById("dmPickerSearch").value || "").trim().toLowerCase();
+        const filtered = leads.filter(l => {
+          if (!q) return true;
+          return [l.businessName, l.ownerName, l.city, l.niche].join(" ").toLowerCase().includes(q);
+        });
+        document.getElementById("dmPickerCount").textContent = `${filtered.length}`;
+        const list = document.getElementById("dmPickerList");
+        if (filtered.length === 0) {
+          list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:12.5px;">No leads match "${escapeHtml(q)}"</div>`;
+          return;
+        }
+        list.innerHTML = filtered.slice(0, 60).map(l => `
+          <div class="lead-picker-item ${l.id === selectedLeadId ? "selected" : ""}" onclick="selectLeadInStudio('${escapeHtml(l.id)}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:13.5px;color:var(--text-primary);">${escapeHtml(l.businessName)}</strong>
+              <span class="badge ${getStatusClass(l.status)}" style="font-size:10.5px;padding:2px 7px;">${escapeHtml(l.status)}</span>
+            </div>
+            <span style="font-size:12px;color:var(--text-secondary);">${escapeHtml(l.platform)} · ${escapeHtml(l.niche)} · ${escapeHtml(l.city || "Pakistan")}</span>
+          </div>
+        `).join("") + (filtered.length > 60 ? `<div style="padding:10px;text-align:center;font-size:11.5px;color:var(--text-muted);">Showing first 60 — use search above to narrow down</div>` : "");
+      };
+
+      function renderDmPanel() {
+        const lead = leads.find(l => l.id === selectedLeadId);
+        const noLeadEl = document.getElementById("dmNoLead");
+        const activeEl = document.getElementById("dmActiveContent");
+
+        if (!lead) {
+          noLeadEl.style.display = "flex";
+          activeEl.style.display = "none";
+          return;
+        }
+
+        noLeadEl.style.display = "none";
+        activeEl.style.display = "block";
+
+        document.getElementById("dmLeadName").textContent = lead.businessName;
+        document.getElementById("dmLeadMeta").textContent = `${lead.ownerName || "Owner TBD"} · ${lead.city || "Pakistan"} · ${lead.packageTier || ""}`;
+
+        const statusBadge = document.getElementById("dmLeadStatusBadge");
+        statusBadge.textContent = lead.status;
+        statusBadge.className = "badge " + getStatusClass(lead.status);
+
+        document.getElementById("dmLeadTags").innerHTML = `
+          <span class="badge badge-platform">${escapeHtml(lead.platform)}</span>
+          <span class="badge badge-niche">${escapeHtml(lead.niche)}</span>
+          <span class="badge badge-flaw">${escapeHtml(lead.flaw)}</span>
+        `;
+
+        const linksHtml = [];
+        if (lead.profileUrl) {
+          const rawUrl = lead.profileUrl.trim();
+          const isUnsafe = /^(javascript|data|vbscript):/i.test(rawUrl);
+          if (!isUnsafe) {
+            const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+            linksHtml.push(`<a class="dm-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">↗ Open Profile / Link</a>`);
+          }
+        }
+        if (lead.phone) {
+          const digits = lead.phone.replace(/[^\d+]/g, "");
+          linksHtml.push(`<span class="dm-link" style="color:var(--text-secondary)">☎ ${escapeHtml(lead.phone)}</span>`);
+          if (digits) {
+            let waNum = digits.replace(/^\+/, "");
+            if (waNum.startsWith("00")) waNum = waNum.slice(2);
+            else if (waNum.startsWith("0")) waNum = "92" + waNum.slice(1);
+            linksHtml.push(`<a class="dm-link" href="https://wa.me/${escapeHtml(waNum)}" target="_blank" rel="noopener noreferrer">💬 Open WhatsApp</a>`);
+          }
+        }
+        document.getElementById("dmLeadLinks").innerHTML = linksHtml.join("");
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tpl === activeTemplate);
+        });
+
+        const badgeLabels = {
+          ig_dm: "IG DM",
+          meta_ad: "Meta Ad",
+          gmaps_call: "Maps / WA",
+          followup: "BAMFAM"
+        };
+        document.getElementById("dmTemplateBadge").textContent = badgeLabels[activeTemplate] || "Script";
+        document.getElementById("dmTextarea").value = buildTemplateText(lead, activeTemplate);
+      }
+
+      window.render = function () {
+        renderLimits();
+        renderKpis();
+        if (currentPage === "pipeline") renderTable();
+        if (currentPage === "followups") renderFollowupsPage();
+        if (currentPage === "dm") {
+          renderDmPicker();
+          renderDmPanel();
+        }
+      };
+
+      // Interactions
+      window.onFilterChange = function () {
+        tablePage = 1;
+        render();
+      };
+
+      window.onPageSizeChange = function () {
+        pageSize = Number(document.getElementById("pageSizeSelect").value) || 15;
+        tablePage = 1;
+        renderTable();
+      };
+
+      window.goToTablePage = function (p) {
+        tablePage = p;
+        renderTable();
+      };
+
+      window.selectLeadInStudio = function (id) {
+        selectedLeadId = id;
+        localStorage.setItem(STORAGE_SELECTED_KEY, id);
+        activeTemplate = getDefaultTemplateForLead(leads.find(l => l.id === id));
+        renderDmPicker();
+        renderDmPanel();
+      };
+
+      window.selectTemplate = function (tplKey) {
+        activeTemplate = tplKey;
+        renderDmPanel();
+      };
+
+      window.regenerateCurrentTemplate = function () {
+        const lead = leads.find(l => l.id === selectedLeadId);
+        if (!lead) return;
+        document.getElementById("dmTextarea").value = buildTemplateText(lead, activeTemplate);
+        showToast("Template reset for " + lead.businessName);
+      };
+
+      window.copyDmOnly = async function () {
+        const text = document.getElementById("dmTextarea").value;
+        if (!text.trim()) return;
+        const ok = await copyTextToClipboard(text);
+        showToast(ok ? "DM copied to clipboard!" : "Could not copy — please copy manually.", !ok);
+      };
+
+      window.copyAndMarkSent = async function () {
+        const lead = leads.find(l => l.id === selectedLeadId);
+        if (!lead) return;
+        const text = document.getElementById("dmTextarea").value;
+        if (!text.trim()) return;
+
+        const copied = await copyTextToClipboard(text);
+        ensureTodayLimits();
+
+        lead.status = "DM Sent";
+        lead.nextFollowUp = getLocalDateStr(2);
+        saveLeads();
+
+        const isCallOrWa = activeTemplate === "gmaps_call" || (lead.platform === "Google Maps" && activeTemplate === "followup");
+        if (isCallOrWa) dailyLimits.callsWa += 1;
+        else dailyLimits.igDms += 1;
+        saveLimits();
+
+        render();
+        const prefix = copied ? "Copied! " : "Marked sent (copy manually): ";
+        showToast(`${prefix}${lead.businessName} → DM Sent · Follow-up ${formatDateDisplay(lead.nextFollowUp)}`);
+      };
+
+      window.quickBumpFollowUp = function (id, days) {
+        const lead = leads.find(l => l.id === id);
+        if (!lead) return;
+        lead.nextFollowUp = getLocalDateStr(days);
+        saveLeads();
+        render();
+        showToast(`Rescheduled ${lead.businessName} to ${formatDateDisplay(lead.nextFollowUp)}`);
+      };
+
+      window.adjustDailyCounter = function (type, delta) {
+        ensureTodayLimits();
+        if (type === "ig") dailyLimits.igDms = Math.max(0, dailyLimits.igDms + delta);
+        else dailyLimits.callsWa = Math.max(0, dailyLimits.callsWa + delta);
+        saveLimits();
+        renderLimits();
+      };
+
+      window.toggleDueTodayFilter = function () {
+        dueTodayOnly = !dueTodayOnly;
+        tablePage = 1;
+        render();
+      };
+
+      window.filterByStatus = function (status) {
+        dueTodayOnly = false;
+        tablePage = 1;
+        document.getElementById("statusFilter").value = status;
+        render();
+      };
+
+      window.resetFilters = function () {
+        dueTodayOnly = false;
+        tablePage = 1;
+        document.getElementById("searchInput").value = "";
+        document.getElementById("platformFilter").value = "";
+        document.getElementById("statusFilter").value = "";
+        document.getElementById("nicheFilter").value = "";
+        render();
+      };
+
+      window.clearExamples = function () {
+        const count = leads.filter(l => l.isExample).length;
+        if (!count) return;
+        leads = leads.filter(l => !l.isExample);
+        saveLeads();
+        if (!leads.some(l => l.id === selectedLeadId)) {
+          selectedLeadId = leads.length ? leads[0].id : null;
+        }
+        tablePage = 1;
+        render();
+        showToast(`Cleared ${count} example lead${count > 1 ? "s" : ""}.`);
+      };
+
+      window.deleteAllLeads = function () {
+        if (leads.length === 0) return;
+        const count = leads.length;
+        if (!confirm(`Delete ALL ${count} lead${count > 1 ? "s" : ""} permanently? This cannot be undone.`)) return;
+        leads = [];
+        selectedLeadId = null;
+        localStorage.removeItem(STORAGE_SELECTED_KEY);
+        saveLeads();
+        tablePage = 1;
+        render();
+        showToast(`Deleted all ${count} lead${count > 1 ? "s" : ""}.`);
+      };
+
+      // Modal CRUD
+      window.openLeadModal = function (id = null) {
+        const modal = document.getElementById("leadModalBackdrop");
+        const title = document.getElementById("leadModalTitle");
+        document.getElementById("leadForm").reset();
+
+        if (id) {
+          const lead = leads.find(l => l.id === id);
+          if (!lead) return;
+          title.textContent = "Edit Lead";
+          document.getElementById("fieldId").value = lead.id;
+          document.getElementById("fieldBusiness").value = lead.businessName || "";
+          document.getElementById("fieldOwner").value = lead.ownerName || "";
+          document.getElementById("fieldPlatform").value = lead.platform || "Instagram";
+          document.getElementById("fieldUrl").value = lead.profileUrl || "";
+          document.getElementById("fieldPhone").value = lead.phone || "";
+          document.getElementById("fieldCity").value = lead.city || "";
+          document.getElementById("fieldNiche").value = lead.niche || "";
+          document.getElementById("fieldFlaw").value = lead.flaw || "No Website";
+          document.getElementById("fieldStatus").value = lead.status || "New Lead";
+          document.getElementById("fieldFollowUp").value = lead.nextFollowUp || "";
+          document.getElementById("fieldTier").value = lead.packageTier || "Starter 25,000+ PKR";
+          document.getElementById("fieldNotes").value = lead.notes || "";
+        } else {
+          title.textContent = "Add Lead";
+          document.getElementById("fieldId").value = "";
+          document.getElementById("fieldFollowUp").value = getLocalDateStr(0);
+        }
+
+        modal.classList.add("open");
+        document.getElementById("fieldBusiness").focus();
+      };
+
+      window.closeLeadModal = function () {
+        document.getElementById("leadModalBackdrop").classList.remove("open");
+      };
+
+      window.saveLeadFromModal = function (e) {
+        e.preventDefault();
+        const id = document.getElementById("fieldId").value.trim();
+        const payload = {
+          businessName: document.getElementById("fieldBusiness").value.trim(),
+          ownerName: document.getElementById("fieldOwner").value.trim(),
+          platform: document.getElementById("fieldPlatform").value,
+          profileUrl: document.getElementById("fieldUrl").value.trim(),
+          phone: document.getElementById("fieldPhone").value.trim(),
+          city: document.getElementById("fieldCity").value.trim(),
+          niche: document.getElementById("fieldNiche").value.trim() || "General",
+          flaw: document.getElementById("fieldFlaw").value,
+          status: document.getElementById("fieldStatus").value,
+          nextFollowUp: document.getElementById("fieldFollowUp").value,
+          packageTier: document.getElementById("fieldTier").value,
+          notes: document.getElementById("fieldNotes").value.trim(),
+          isExample: false
+        };
+
+        if (!payload.businessName) {
+          showToast("Business / Brand Name is required.", true);
+          return;
+        }
+
+        if (id) {
+          const idx = leads.findIndex(l => l.id === id);
+          if (idx !== -1) {
+            leads[idx] = { ...leads[idx], ...payload };
+            selectedLeadId = id;
+            activeTemplate = getDefaultTemplateForLead(leads[idx]);
+            showToast(`Updated ${payload.businessName}`);
+          }
+        } else {
+          const newId = "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+          const created = { id: newId, ...payload };
+          leads.unshift(created);
+          selectedLeadId = newId;
+          activeTemplate = getDefaultTemplateForLead(created);
+          localStorage.setItem(STORAGE_SELECTED_KEY, newId);
+          tablePage = 1;
+          showToast(`Added ${payload.businessName}`);
+        }
+
+        saveLeads();
+        closeLeadModal();
+        render();
+      };
+
+      window.deleteLead = function (id) {
+        const lead = leads.find(l => l.id === id);
+        if (!lead) return;
+        if (!confirm(`Delete "${lead.businessName}" from your lead tracker?`)) return;
+
+        leads = leads.filter(l => l.id !== id);
+        saveLeads();
+
+        if (selectedLeadId === id) {
+          selectedLeadId = leads.length ? leads[0].id : null;
+          if (selectedLeadId) localStorage.setItem(STORAGE_SELECTED_KEY, selectedLeadId);
+          else localStorage.removeItem(STORAGE_SELECTED_KEY);
+        }
+
+        render();
+        showToast(`Deleted ${lead.businessName}`);
+      };
+
+      // CSV Export & Import
+      const CSV_HEADERS = [
+        "Business/Brand Name",
+        "Owner/Contact Name",
+        "Platform",
+        "Profile/Website URL",
+        "Phone/WhatsApp",
+        "City",
+        "Niche Tag",
+        "Flaw Found",
+        "Pipeline Status",
+        "Next Follow-up Date",
+        "Package Tier",
+        "Notes"
+      ];
+
+      function csvEscape(val) {
+        const str = String(val == null ? "" : val);
+        if (/[",\r\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+        return str;
+      }
+
+      window.exportCsv = function () {
+        if (leads.length === 0) {
+          showToast("No leads to export.", true);
+          return;
+        }
+        const rows = [CSV_HEADERS.map(csvEscape).join(",")];
+        for (const l of leads) {
+          rows.push([
+            l.businessName, l.ownerName, l.platform, l.profileUrl, l.phone,
+            l.city, l.niche, l.flaw, l.status, l.nextFollowUp, l.packageTier, l.notes
+          ].map(csvEscape).join(","));
+        }
+
+        const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `lead_tracker_${getLocalDateStr(0)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${leads.length} leads to CSV`);
+      };
+
+      function parseDelimitedRows(text, delimiter = ",") {
+        const clean = text.replace(/^\uFEFF/, "");
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { field += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else field += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === delimiter) { row.push(field); field = ""; }
+            else if (ch === "\r" && next === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; }
+            else if (ch === "\n" || ch === "\r") { row.push(field); rows.push(row); row = []; field = ""; }
+            else field += ch;
+          }
+        }
+        if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+        return rows.filter(r => r.some(cell => cell.trim() !== ""));
+      }
+
+      function importParsedRows(rows, sourceLabel) {
+        if (rows.length < 2) {
+          showToast(`${sourceLabel} is empty or missing data rows.`, true);
+          return;
+        }
+
+        const headers = rows[0].map(h => h.trim().toLowerCase());
+        const colIndex = (patterns, fallbackIdx) => {
+          const idx = headers.findIndex(h => patterns.some(p => h.includes(p)));
+          return idx !== -1 ? idx : fallbackIdx;
+        };
+
+        const idxMap = {
+          business: colIndex(["business", "brand", "boutique", "company", "name"], 0),
+          owner: colIndex(["owner", "contact"], 1),
+          platform: colIndex(["platform"], 2),
+          url: colIndex(["url", "profile", "website", "link"], 3),
+          phone: colIndex(["phone", "whatsapp", "mobile"], 4),
+          city: colIndex(["city", "location"], 5),
+          niche: colIndex(["niche", "category"], 6),
+          flaw: colIndex(["flaw", "gap", "issue"], 7),
+          status: colIndex(["status"], 8),
+          followUp: colIndex(["follow", "date"], 9),
+          tier: colIndex(["tier", "package"], 10),
+          notes: colIndex(["note"], 11)
+        };
+
+        let importedCount = 0;
+        const newLeads = [];
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          const businessName = (cols[idxMap.business] || "").trim();
+          if (!businessName) continue;
+
+          newLeads.push({
+            id: "imp-" + Date.now() + "-" + r,
+            businessName,
+            ownerName: (cols[idxMap.owner] || "").trim(),
+            platform: (cols[idxMap.platform] || "Instagram").trim() || "Instagram",
+            profileUrl: (cols[idxMap.url] || "").trim(),
+            phone: (cols[idxMap.phone] || "").trim(),
+            city: (cols[idxMap.city] || "").trim(),
+            niche: (cols[idxMap.niche] || "General").trim() || "General",
+            flaw: (cols[idxMap.flaw] || "No Website").trim() || "No Website",
+            status: (cols[idxMap.status] || "New Lead").trim() || "New Lead",
+            nextFollowUp: normalizeImportedDate(cols[idxMap.followUp]),
+            packageTier: (cols[idxMap.tier] || "Starter 25,000+ PKR").trim() || "Starter 25,000+ PKR",
+            notes: (cols[idxMap.notes] || "").trim(),
+            isExample: false
+          });
+          importedCount++;
+        }
+
+        if (importedCount === 0) {
+          showToast("No valid lead rows found.", true);
+          return;
+        }
+
+        leads = [...newLeads, ...leads];
+        selectedLeadId = newLeads[0].id;
+        activeTemplate = getDefaultTemplateForLead(newLeads[0]);
+        saveLeads();
+        tablePage = 1;
+        switchPage("pipeline");
+        showToast(`Imported ${importedCount} lead${importedCount > 1 ? "s" : ""} from ${sourceLabel}`);
+      }
+
+      window.copyForGoogleSheets = async function () {
+        if (leads.length === 0) {
+          showToast("No leads to copy.", true);
+          return;
+        }
+        const tsvClean = (v) => String(v == null ? "" : v).replace(/[\t\r\n]+/g, " ");
+        const lines = [CSV_HEADERS.map(tsvClean).join("\t")];
+        for (const l of leads) {
+          lines.push([
+            l.businessName, l.ownerName, l.platform, l.profileUrl, l.phone,
+            l.city, l.niche, l.flaw, l.status, l.nextFollowUp, l.packageTier, l.notes
+          ].map(tsvClean).join("\t"));
+        }
+        const ok = await copyTextToClipboard(lines.join("\n"));
+        showToast(ok ? `Copied ${leads.length} leads! Open Google Sheets & press Ctrl+V in A1.` : "Could not copy to clipboard.", !ok);
+      };
+
+      window.importFromGoogleSheetUrl = async function () {
+        const raw = (document.getElementById("gsheetUrlInput").value || "").trim();
+        if (!raw) {
+          showToast("Please paste a Google Sheets URL first.", true);
+          return;
+        }
+        const idMatch = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (!idMatch) {
+          showToast("Invalid Google Sheets URL. Expected /spreadsheets/d/...", true);
+          return;
+        }
+        const sheetId = idMatch[1];
+        const gidMatch = raw.match(/[?#&]gid=(\d+)/);
+        const gid = gidMatch ? gidMatch[1] : "0";
+        const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
+
+        try {
+          const resp = await fetch(exportUrl);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const csvText = await resp.text();
+          if (csvText.trim().startsWith("<!DOCTYPE html") || csvText.trim().startsWith("<html")) {
+            throw new Error("Sheet is private");
+          }
+          const rows = parseDelimitedRows(csvText, ",");
+          importParsedRows(rows, "Google Sheet");
+        } catch (err) {
+          showToast("Could not fetch sheet. Ensure sharing is 'Anyone with the link can view', or use Paste from Google Sheets.", true);
+        }
+      };
+
+      window.importFromPastedSheets = function () {
+        const text = (document.getElementById("gsheetPasteInput").value || "").trim();
+        if (!text) {
+          showToast("Paste rows copied from Google Sheets first.", true);
+          return;
+        }
+        const delimiter = text.includes("\t") ? "\t" : ",";
+        const rows = parseDelimitedRows(text, delimiter);
+        importParsedRows(rows, "Pasted Google Sheet");
+        document.getElementById("gsheetPasteInput").value = "";
+      };
+
+      function normalizeImportedDate(val) {
+        const s = String(val || "").trim();
+        if (!s) return "";
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const parsed = new Date(s);
+        if (isNaN(parsed.getTime())) return s;
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, "0");
+        const d = String(parsed.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      window.triggerCsvImport = function () {
+        const input = document.getElementById("csvFileInput");
+        input.value = "";
+        input.click();
+      };
+
+      document.getElementById("csvFileInput").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const rows = parseDelimitedRows(String(ev.target.result || ""), ",");
+          importParsedRows(rows, "CSV");
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("leadModalBackdrop").addEventListener("click", function (e) {
+        if (e.target === this) closeLeadModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeLeadModal();
+      });
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
